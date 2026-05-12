@@ -17,6 +17,8 @@ import com.mclarkdev.tools.libsockets.lib.LibSocketConnectionCallback;
 
 /**
  * LibSockets // LibSocketAsyncServer
+ * 
+ * @author Matthew R. Clark (MClarkDev.com, 2021-2026)
  */
 public class LibSocketAsyncServer {
 

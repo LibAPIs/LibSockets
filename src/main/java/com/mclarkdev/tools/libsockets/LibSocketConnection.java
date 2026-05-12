@@ -13,6 +13,8 @@ import com.mclarkdev.tools.libsockets.lib.LibSocketConnectionCallback;
 
 /**
  * LibSockets // LibSocketConnection
+ * 
+ * @author Matthew R. Clark (MClarkDev.com, 2021-2026)
  */
 public class LibSocketConnection {
 

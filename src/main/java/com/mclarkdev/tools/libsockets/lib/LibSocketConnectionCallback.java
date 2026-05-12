@@ -3,7 +3,9 @@ package com.mclarkdev.tools.libsockets.lib;
 import com.mclarkdev.tools.libsockets.LibSocketConnection;
 
 /**
- * LibSockets // LibSocketListener
+ * LibSockets // LibSocketConnectionCallback
+ * 
+ * @author Matthew R. Clark (MClarkDev.com, 2021-2026)
  */
 public interface LibSocketConnectionCallback {
 

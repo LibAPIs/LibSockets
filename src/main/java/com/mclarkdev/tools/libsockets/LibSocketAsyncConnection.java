@@ -10,7 +10,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 import com.mclarkdev.tools.libsockets.lib.LibSocketConnectionCallback;
 
 /**
- * LibSockets // LibSocketAsyncClient
+ * LibSockets // LibSocketAsyncConnection
+ * 
+ * @author Matthew R. Clark (MClarkDev.com, 2021-2026)
  */
 public class LibSocketAsyncConnection extends LibSocketConnection {
 

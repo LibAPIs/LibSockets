@@ -4,6 +4,8 @@ import org.json.JSONObject;
 
 /**
  * LibSockets // LibSocketRunnable
+ * 
+ * @author Matthew R. Clark (MClarkDev.com, 2021-2026)
  */
 public abstract class LibSocketRunnable implements Runnable {
 
