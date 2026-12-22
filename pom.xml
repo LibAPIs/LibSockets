@@ -10,7 +10,7 @@
 
 	<groupId>com.mclarkdev.tools</groupId>
 	<artifactId>libsockets</artifactId>
-	<version>1.7.0</version>
+	<version>1.7.1-SNAPSHOT</version>
 	<packaging>jar</packaging>
 
 	<name>libsockets</name>
@@ -125,9 +125,15 @@
 
 	<dependencies>
 		<dependency>
+			<groupId>junit</groupId>
+			<artifactId>junit</artifactId>
+			<version>4.13.2</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
 			<groupId>org.json</groupId>
 			<artifactId>json</artifactId>
-			<version>20251224</version>
+			<version>20261213</version>
 			<scope>compile</scope>
 		</dependency>
 	</dependencies>

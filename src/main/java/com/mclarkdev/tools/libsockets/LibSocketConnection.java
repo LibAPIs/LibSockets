@@ -1,10 +1,12 @@
 package com.mclarkdev.tools.libsockets;
 
 import java.io.BufferedReader;
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 import org.json.JSONObject;
@@ -83,7 +85,7 @@ public class LibSocketConnection {
 
 				// Open input stream
 				BufferedReader reader = new BufferedReader(//
-						new InputStreamReader(socket.getInputStream()));
+						new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
 
 				// Call implemented handler
 				callback.onConnect(LibSocketConnection.this);
@@ -98,6 +100,8 @@ public class LibSocketConnection {
 					// Call implemented handler
 					callback.onMessage(LibSocketConnection.this, line);
 				}
+				// readLine returns null on an orderly peer shutdown.
+				throw new EOFException("Peer closed the connection");
 			} catch (Exception | Error e) {
 
 				// Call implemented handler
@@ -108,7 +112,7 @@ public class LibSocketConnection {
 				shutdown();
 			}
 		}
-	};;
+	};
 
 	/**
 	 * Get the connection ID.
@@ -207,7 +211,7 @@ public class LibSocketConnection {
 	}
 
 	/**
-	 * Write a raw message to the connected client.
+	 * Write one message, appending a single newline to the supplied payload.
 	 * 
 	 * @param bytes raw bytes to send
 	 * @throws IOException failure sending message

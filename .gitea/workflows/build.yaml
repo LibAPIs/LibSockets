@@ -2,42 +2,39 @@ name: Java Build
 
 on:
   push:
-    branches:
-      - master
-      - "release/*"
+    branches: [master, "release/*"]
   pull_request:
 
 jobs:
   Build-Artifacts:
     runs-on: linux-amd64
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v2
-        with:
-          submodules: recursive
-
-      - name: Set up JDK
-        uses: actions/setup-java@v4
-        with:
-          distribution: "adopt"
-          java-version: "11"
-          cache: "maven"
-
-      - name: Build artifacts with Maven
-        run: mvn clean install -Dgpg.passphrase="${{ secrets.GPG_PASS }}" -Dsign=true
-        env:
-          MAVEN_OPTS: "-Xmx1024m"
-
-      - name: Publish artifacts
-        run: mvn deploy
-        env:
-          MAVEN_OPTS: "-Xmx128m"
-
-      - name: Archive job artifacts
-        uses: actions/upload-artifact@v3
-        with:
-          name: artifacts
-          path: |
-            target/*pom
-            target/*jar
-            target/*asc
+    - name: Set up JDK
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '11'
+        server-id: gitea
+        server-username: GITHUB_ACTOR
+        server-password: DEPLOY_TOKEN
+        overwrite-settings: false
+    - name: Check out the pushed commit
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Verify review build
+      if: github.ref != 'refs/heads/master' && !startsWith(github.ref, 'refs/heads/release/')
+      run: mvn -B -nsu clean verify
+    - name: Publish artifacts
+      if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/heads/release/'))
+      run: mvn -B clean deploy -Dsign=true -Dgpg.passphrase="$GPG_PASS"
+      env:
+        GPG_PASS: ${{ secrets.GPG_PASS }}
+        DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+    - name: Archive job artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: artifacts
+        path: |
+          target/*.jar
+          target/*.asc
