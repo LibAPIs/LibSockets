@@ -1,40 +1,44 @@
 name: Java Build
 
-on:
-  push:
-    branches: [master, "release/*"]
-  pull_request:
+on: [push, pull_request]
 
 jobs:
   Build-Artifacts:
     runs-on: linux-amd64
+    env:
+      MAVEN_OPTS: -Dmaven.repo.local=${{ github.workspace }}/.m2-review
     steps:
     - name: Set up JDK
       uses: actions/setup-java@v4
       with:
-        distribution: 'temurin'
-        java-version: '11'
+        distribution: temurin
+        java-version: '17'
         server-id: gitea
         server-username: GITHUB_ACTOR
         server-password: DEPLOY_TOKEN
         overwrite-settings: false
-    - name: Check out the pushed commit
-      uses: actions/checkout@v4
-      with:
-        persist-credentials: false
-    - name: Verify review build
-      if: github.ref != 'refs/heads/master' && !startsWith(github.ref, 'refs/heads/release/')
-      run: mvn -B -nsu clean verify
-    - name: Publish artifacts
+    - name: Check out the triggering commit
+      env:
+        BUILD_SHA: ${{ github.sha }}
+      run: |
+        set -eu
+        git init -q .
+        git fetch --depth=1 --no-tags "ssh://git@git.mclarkdev.com:2222/${{ gitea.repository }}.git" "$BUILD_SHA"
+        git checkout -q --detach "$BUILD_SHA"
+    - name: Verify without publishing
+      if: github.event_name != 'push' || (github.ref != 'refs/heads/master' && !startsWith(github.ref, 'refs/heads/release/'))
+      run: mvn -B -ntp -nsu clean verify
+    - name: Build and publish artifacts
       if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/heads/release/'))
-      run: mvn -B clean deploy -Dsign=true -Dgpg.passphrase="$GPG_PASS"
+      run: mvn -B -ntp -nsu clean deploy -Dsign=true -Dgpg.passphrase="$GPG_PASS"
       env:
         GPG_PASS: ${{ secrets.GPG_PASS }}
         DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
     - name: Archive job artifacts
       uses: actions/upload-artifact@v3
       with:
-        name: artifacts
+        name: LibSockets-${{ github.run_id }}
+        if-no-files-found: error
         path: |
           target/*.jar
           target/*.asc
