@@ -252,16 +252,14 @@ public class LibSocketAsyncServer {
 	}
 
 	/**
-	 * Wait for a response to a message.
-	 * 
-	 * Times out after the given amount of time if no response received.
-	 * 
-	 * Responses received at a later time will be dropped.
-	 * 
-	 * @param seq     the tracking ID of the message
-	 * @param timeout timeout to wait for a response
-	 * @return the message body returned
-	 * @throws InterruptedException
+	 * Polls for a response to an in-flight message. A timeout abandons the
+	 * sequence so that a later response can be discarded. The polling loop
+	 * yields without checking or clearing the thread interrupt flag.
+	 *
+	 * @param seq tracking ID returned by transmission
+	 * @param timeout wait budget in milliseconds, with no polling for nonpositive values
+	 * @return response body, or {@code null} if the ID is not in flight or the wait times out
+	 * @throws InterruptedException declared by the API, the current polling loop does not throw it
 	 */
 	public String rx(long seq, long timeout) throws InterruptedException {
 
@@ -293,15 +291,13 @@ public class LibSocketAsyncServer {
 	}
 
 	/**
-	 * Writes a message top a client and waits for a response.
-	 * 
-	 * Times out after the given amount of time if no response received.
-	 * 
-	 * @param client  the ID of the client to write to
-	 * @param body    the body of the message to write
-	 * @param timeout timeout to wait for a response
-	 * @return the message body returned
-	 * @throws InterruptedException interrupted
+	 * Sends a message and waits using {@link #rx(long, long)}.
+	 *
+	 * @param client destination client ID
+	 * @param body message body
+	 * @param timeout response wait in milliseconds
+	 * @return response body or {@code null} if no response is obtained
+	 * @throws InterruptedException declared by {@code rx}, which currently polls without checking interrupts
 	 */
 	public String txrx(String client, String body, long timeout) throws InterruptedException {
 

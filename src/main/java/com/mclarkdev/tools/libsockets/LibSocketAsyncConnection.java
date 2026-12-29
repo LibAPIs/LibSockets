@@ -32,6 +32,15 @@ public class LibSocketAsyncConnection extends LibSocketConnection {
 		});
 	}
 
+	/**
+	 * Starts a reader for an already connected socket. Connection, message and
+	 * disconnect callbacks run on the shared eight-thread worker pool. Callbacks
+	 * can overlap and may finish out of order.
+	 *
+	 * @param socket connected socket to read from and write to
+	 * @param callback handler for connection events and received lines
+	 * @throws IllegalArgumentException if the socket is null
+	 */
 	public LibSocketAsyncConnection(Socket socket, LibSocketConnectionCallback callback) {
 		super(socket, new LibSocketConnectionCallback() {
 
@@ -64,6 +73,13 @@ public class LibSocketAsyncConnection extends LibSocketConnection {
 		});
 	}
 
+	/**
+	 * Submits a write to the worker pool. Keep the array unchanged until the
+	 * worker finishes. The worker logs I/O failures and shuts down the connection.
+	 *
+	 * @param bytes data to submit
+	 * @throws IOException declared by the base API, worker failures are handled asynchronously
+	 */
 	@Override
 	public void write(byte[] bytes) throws IOException {
 
